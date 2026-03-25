@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: ngn-nclex-simulator
+    runtime: docker
+    plan: starter
+    envVars:
+      # ── Core (required) ─────────────────────────────────────────────────
+      - key: PORT
+        value: "10000"
+
+      - key: DATABASE_PATH
+        value: /data/progress.db
+        # Stored on the persistent disk below — survives redeploys.
+
+      - key: BANKS_DIR
+        value: /data/banks
+        # Where generated question banks are saved.
+        # Must be inside the /data mount so banks survive redeploys.
+
+      # ── Admin / Generate Bank (required to enable the Generate tab) ─────
+      - key: ADMIN_PASSWORD
+        sync: false
+        # Set this in the Render dashboard → Environment.
+        # Any password you choose. The ⚙️ Generate Bank button
+        # will appear in the sidebar once this is set.
+
+      # ── LLM providers (at least one required for Generate Bank) ─────────
+      - key: ANTHROPIC_API_KEY
+        sync: false
+        # Direct Anthropic API key — get from https://console.anthropic.com/keys
+        # Required if you select "Direct Anthropic" or "Compare" provider.
+
+      - key: PERPLEXITY_API_KEY
+        sync: false
+        # Perplexity API key — required if you select "Perplexity Agent" or "Compare".
+        # Leave unset if you only use the Direct Anthropic provider.
+
+    disk:
+      name: nclex-data
+      mountPath: /data
+      sizeGB: 1
+      # This single disk holds both the database (/data/progress.db)
+      # and generated banks (/data/banks/). All user progress and
+      # question banks persist across redeploys.
